@@ -1,0 +1,51 @@
+export type UserRole = "medecin" | "pharmacie" | "patient";
+
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  access_token: string;
+  token_type: string;
+  user: {
+    id: string;
+    email: string;
+    role: UserRole;
+  };
+}
+
+interface BaseRegistrationPayload {
+  first_name: string;
+  last_name: string;
+  email: string;
+  password: string;
+}
+
+export interface PatientRegistrationPayload extends BaseRegistrationPayload {
+  role: "patient";
+}
+
+export interface MedecinRegistrationPayload extends BaseRegistrationPayload {
+  role: "medecin";
+  professional_id: string;
+  specialty: string;
+}
+
+export interface PharmacieRegistrationPayload extends BaseRegistrationPayload {
+  role: "pharmacie";
+  pharmacy_name: string;
+  license_number: string;
+  address: string;
+}
+
+export type RegistrationPayload =
+  | PatientRegistrationPayload
+  | MedecinRegistrationPayload
+  | PharmacieRegistrationPayload;
+
+export interface RegistrationResponse {
+  id: string;
+  email: string;
+  role: UserRole;
+}
