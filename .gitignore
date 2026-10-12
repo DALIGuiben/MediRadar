@@ -26,3 +26,7 @@ yarn-debug.log*
 yarn-error.log*
 .DS_Store
 *.tsbuildinfo
+
+# Browser test artifacts
+/test-results/
+/playwright-report/
