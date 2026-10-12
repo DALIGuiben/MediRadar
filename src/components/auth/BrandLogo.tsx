@@ -1,5 +1,5 @@
+import { HeartPulse } from "lucide-react";
 import Link from "next/link";
-import { brandIcon as HeartPulse } from "@/config/roles";
 
 interface BrandLogoProps {
   compact?: boolean;

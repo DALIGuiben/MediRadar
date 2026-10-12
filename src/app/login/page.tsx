@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
-import { RoleSelector } from "@/components/auth/RoleSelector";
+import { LoginForm } from "@/components/auth/login/LoginForm";
 
 export const metadata: Metadata = {
   title: "Connexion",
 };
 
-export default function LoginPage() {
-  return <RoleSelector />;
+interface LoginPageProps {
+  searchParams: Promise<{ registered?: string }>;
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { registered } = await searchParams;
+  return <LoginForm accountCreated={registered === "1"} />;
 }

@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { AuthLanding } from "@/components/marketing/AuthLanding";
 
 export default function HomePage() {
-  redirect("/login");
+  return <AuthLanding />;
 }

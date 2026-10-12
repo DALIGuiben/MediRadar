@@ -6,28 +6,31 @@ import type {
 } from "@/types/auth";
 
 const MOCK_DELAY_MS = 800;
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+
+async function parseErrorMessage(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { detail?: string };
+    return body.detail ?? "La connexion a échoué.";
+  } catch {
+    return "La connexion a échoué.";
+  }
+}
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
-    await new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
+    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(credentials),
+    });
 
-    // FastAPI integration point:
-    // return fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify(credentials),
-    // }).then((response) => response.json() as Promise<LoginResponse>);
+    if (!response.ok) {
+      throw new Error(await parseErrorMessage(response));
+    }
 
-    return {
-      access_token: "mock-access-token",
-      token_type: "bearer",
-      user: {
-        id: "mock-patient-id",
-        email: credentials.email,
-        // The FastAPI response will provide the real account role.
-        role: "patient",
-      },
-    };
+    return (await response.json()) as LoginResponse;
   },
 
   async register(payload: RegistrationPayload): Promise<RegistrationResponse> {

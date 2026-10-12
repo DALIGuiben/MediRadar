@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import type { InputHTMLAttributes } from "react";
 
 interface FormTextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -6,32 +7,32 @@ interface FormTextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
 }
 
-export function FormTextField({
-  id,
-  label,
-  error,
-  className = "",
-  ...inputProps
-}: FormTextFieldProps) {
-  const errorId = `${id}-error`;
+export const FormTextField = forwardRef<HTMLInputElement, FormTextFieldProps>(
+  function FormTextField(
+    { id, label, error, className = "", ...inputProps },
+    ref,
+  ) {
+    const errorId = `${id}-error`;
 
-  return (
-    <div>
-      <label htmlFor={id} className="auth-label">
-        {label}
-      </label>
-      <input
-        {...inputProps}
-        id={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? errorId : undefined}
-        className={`auth-input mt-2 px-4 ${className}`}
-      />
-      {error && (
-        <p id={errorId} className="auth-error" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
+    return (
+      <div>
+        <label htmlFor={id} className="auth-label">
+          {label}
+        </label>
+        <input
+          {...inputProps}
+          ref={ref}
+          id={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
+          className={`auth-input mt-2 px-4 ${className}`}
+        />
+        {error && (
+          <p id={errorId} className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  },
+);

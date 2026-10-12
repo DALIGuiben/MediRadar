@@ -1,4 +1,4 @@
-export type UserRole = "medecin" | "pharmacie" | "patient";
+export type UserRole = "admin" | "medecin" | "pharmacie" | "patient";
 
 export interface LoginCredentials {
   email: string;
@@ -43,6 +43,8 @@ export type RegistrationPayload =
   | PatientRegistrationPayload
   | MedecinRegistrationPayload
   | PharmacieRegistrationPayload;
+
+export type RegistrationRole = RegistrationPayload["role"];
 
 export interface RegistrationResponse {
   id: string;

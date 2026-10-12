@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
-import { RoleLoginPage } from "@/components/auth/RoleLoginPage";
-
-export const metadata: Metadata = { title: "Espace Patient" };
+import { redirect } from "next/navigation";
 
 export default function PatientLoginPage() {
-  return <RoleLoginPage role="patient" />;
+  redirect("/login");
 }

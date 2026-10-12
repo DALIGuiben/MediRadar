@@ -1,29 +1,33 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, ArrowLeft, LoaderCircle, LockKeyhole, Mail } from "lucide-react";
+import {
+  Activity,
+  ArrowRight,
+  LoaderCircle,
+  LockKeyhole,
+  Mail,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { roleConfig } from "@/config/roles";
-import { loginSchema } from "@/schemas/auth.schema";
-import type { LoginFormValues } from "@/schemas/auth.schema";
+import { roleDestinations } from "@/config/role-destinations";
+import {
+  loginSchema,
+  type LoginFormValues,
+} from "@/schemas/auth/login.schema";
 import { authService } from "@/services/auth.service";
-import type { UserRole } from "@/types/auth";
-import { BrandLogo } from "./BrandLogo";
-import { PasswordInput } from "./PasswordInput";
+import { BrandLogo } from "../BrandLogo";
+import { PasswordInput } from "../PasswordInput";
+import { FormAlert } from "../shared/FormAlert";
 
 interface LoginFormProps {
-  role: UserRole;
-  title: string;
-  description: string;
+  accountCreated?: boolean;
 }
 
-export function LoginForm({ role, title, description }: LoginFormProps) {
+export function LoginForm({ accountCreated = false }: LoginFormProps) {
   const router = useRouter();
-  const config = roleConfig[role];
-  const RoleIcon = config.icon;
   const [loginError, setLoginError] = useState<string | null>(null);
 
   const {
@@ -39,25 +43,28 @@ export function LoginForm({ role, title, description }: LoginFormProps) {
     setLoginError(null);
 
     try {
-      await authService.login({
+      const response = await authService.login({
         email: values.email,
         password: values.password,
-        role,
       });
-      router.push(config.destinationPath);
-    } catch {
+      router.push(roleDestinations[response.user.role]);
+    } catch (error) {
       setLoginError(
-        "La connexion a échoué. Vérifiez vos informations puis réessayez.",
+        error instanceof Error
+          ? error.message
+          : "La connexion a échoué. Vérifiez vos informations puis réessayez.",
       );
     }
   };
 
   return (
     <main className="grid min-h-screen bg-white lg:grid-cols-[minmax(0,0.9fr)_minmax(540px,1.1fr)]">
-      <aside className="relative hidden overflow-hidden bg-slate-950 p-12 text-white lg:flex lg:flex-col" aria-label="Présentation de MediRadar">
+      <aside
+        className="relative hidden overflow-hidden bg-slate-950 p-12 text-white lg:flex lg:flex-col"
+        aria-label="Présentation de MediRadar"
+      >
         <div aria-hidden="true" className="absolute -left-40 bottom-[-10rem] size-[34rem] rounded-full border-[72px] border-teal-500/10" />
         <div aria-hidden="true" className="absolute -right-48 top-[-9rem] size-[32rem] rounded-full border-[64px] border-blue-500/15" />
-
         <div className="relative">
           <BrandLogo inverted />
         </div>
@@ -68,17 +75,17 @@ export function LoginForm({ role, title, description }: LoginFormProps) {
             <span className="absolute inset-5 rounded-full border border-teal-300/25" />
             <span className="absolute inset-10 rounded-full border border-blue-300/30" />
             <span className="flex size-16 items-center justify-center rounded-2xl bg-blue-600 shadow-xl shadow-blue-950/40">
-              <RoleIcon aria-hidden="true" className="size-8" strokeWidth={1.8} />
+              <Activity aria-hidden="true" className="size-8" strokeWidth={1.8} />
             </span>
           </div>
           <p className="text-sm font-semibold uppercase tracking-[0.22em] text-teal-300">
-            Veille sanitaire intelligente
+            Une seule connexion
           </p>
           <h2 className="mt-4 text-4xl font-bold leading-tight tracking-tight">
-            Agir avant que la pénurie ne devienne critique.
+            Votre espace, reconnu automatiquement.
           </h2>
           <p className="mt-5 max-w-md text-base leading-7 text-slate-300">
-            MediRadar rapproche les professionnels de santé et les patients autour d’une information fiable et anticipée.
+            Connectez-vous simplement. MediRadar vous dirige vers votre espace patient, médecin ou pharmacie.
           </p>
         </div>
 
@@ -87,82 +94,85 @@ export function LoginForm({ role, title, description }: LoginFormProps) {
         </p>
       </aside>
 
-      <section className="flex min-h-screen flex-col px-5 py-6 sm:px-10 lg:px-16 xl:px-24" aria-labelledby="login-title">
-        <div className="flex items-center justify-between lg:justify-end">
+      <section
+        className="flex min-h-screen flex-col px-5 py-6 sm:px-10 lg:px-16 xl:px-24"
+        aria-labelledby="login-title"
+      >
+        <div className="flex items-center justify-between">
           <div className="lg:hidden">
             <BrandLogo compact />
           </div>
           <Link
-            href="/login"
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-600 transition hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            href="/inscription"
+            className="ml-auto inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 transition hover:border-blue-700 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
           >
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            <span className="hidden sm:inline">Retour au choix du profil</span>
-            <span className="sm:hidden">Retour</span>
+            Créer un compte
+            <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
 
         <div className="my-auto w-full max-w-md self-center py-10">
-          <div className={`flex size-14 items-center justify-center rounded-2xl ring-1 ${config.iconBackgroundClass} ${config.accentClass}`}>
-            <RoleIcon aria-hidden="true" className="size-7" strokeWidth={1.8} />
-          </div>
-          <h1 id="login-title" className="mt-6 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-            {title}
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-700">
+            Connexion
+          </p>
+          <h1 id="login-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+            Heureux de vous revoir
           </h1>
           <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
-            {description}
+            Utilisez les identifiants de votre compte MediRadar.
           </p>
 
           <form className="mt-9 space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
-            {loginError && (
-              <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-5 text-red-800">
-                <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                <span>{loginError}</span>
-              </div>
+            {accountCreated && (
+              <FormAlert
+                variant="success"
+                message="Votre compte a été créé. Vous pouvez maintenant vous connecter."
+              />
             )}
+            {loginError && <FormAlert message={loginError} />}
 
             <div>
-              <label htmlFor={`${role}-email`} className="auth-label">
+              <label htmlFor="login-email" className="auth-label">
                 Adresse e-mail
               </label>
               <div className="relative mt-2">
                 <Mail aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
                 <input
-                  id={`${role}-email`}
+                  id="login-email"
                   type="email"
                   autoComplete="email"
                   placeholder="nom@exemple.fr"
                   aria-invalid={Boolean(errors.email)}
-                  aria-describedby={errors.email ? `${role}-email-error` : undefined}
-                  className="auth-input pl-12"
+                  aria-describedby={errors.email ? "login-email-error" : undefined}
+                  className="auth-input pl-12 pr-4"
                   {...register("email")}
                 />
               </div>
               {errors.email && (
-                <p id={`${role}-email-error`} className="auth-error" role="alert">
+                <p id="login-email-error" className="auth-error" role="alert">
                   {errors.email.message}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor={`${role}-password`} className="auth-label">
+              <label htmlFor="login-password" className="auth-label">
                 Mot de passe
               </label>
               <div className="relative mt-2">
                 <LockKeyhole aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-slate-400" />
                 <PasswordInput
-                  id={`${role}-password`}
+                  id="login-password"
                   autoComplete="current-password"
                   placeholder="Saisissez votre mot de passe"
-                  aria-describedby={errors.password ? `${role}-password-error` : undefined}
+                  aria-describedby={errors.password ? "login-password-error" : undefined}
                   hasError={Boolean(errors.password)}
                   className="pl-12"
                   {...register("password")}
                 />
               </div>
               {errors.password && (
-                <p id={`${role}-password-error`} className="auth-error" role="alert">
+                <p id="login-password-error" className="auth-error" role="alert">
                   {errors.password.message}
                 </p>
               )}
@@ -179,7 +189,11 @@ export function LoginForm({ role, title, description }: LoginFormProps) {
               </label>
               <button
                 type="button"
-                onClick={() => setLoginError("La récupération du mot de passe sera disponible prochainement.")}
+                onClick={() =>
+                  setLoginError(
+                    "La récupération du mot de passe sera disponible prochainement.",
+                  )
+                }
                 className="rounded-md text-sm font-semibold text-blue-700 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
               >
                 Mot de passe oublié ?
@@ -191,20 +205,23 @@ export function LoginForm({ role, title, description }: LoginFormProps) {
               disabled={isSubmitting}
               className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-400"
             >
-              {isSubmitting ? (
-                <>
-                  <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
-                  Connexion...
-                </>
-              ) : (
-                "Se connecter"
+              {isSubmitting && (
+                <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
               )}
+              {isSubmitting ? "Connexion..." : "Se connecter"}
             </button>
           </form>
 
-          <p className="mt-8 text-center text-xs leading-5 text-slate-500">
-            En vous connectant, vous accédez à un environnement conçu pour les acteurs du parcours de soin.
-          </p>
+          <div className="mt-8 rounded-2xl bg-slate-50 p-5 text-center">
+            <p className="text-sm text-slate-600">Vous n’avez pas encore de compte ?</p>
+            <Link
+              href="/inscription"
+              className="mt-2 inline-flex items-center gap-2 rounded-lg font-bold text-blue-700 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            >
+              Créer mon compte
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
         </div>
       </section>
     </main>

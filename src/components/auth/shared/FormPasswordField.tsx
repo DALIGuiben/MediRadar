@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import type { InputHTMLAttributes } from "react";
 import { PasswordInput } from "../PasswordInput";
 
@@ -8,12 +9,10 @@ interface FormPasswordFieldProps
   error?: string;
 }
 
-export function FormPasswordField({
-  id,
-  label,
-  error,
-  ...inputProps
-}: FormPasswordFieldProps) {
+export const FormPasswordField = forwardRef<
+  HTMLInputElement,
+  FormPasswordFieldProps
+>(function FormPasswordField({ id, label, error, ...inputProps }, ref) {
   const errorId = `${id}-error`;
 
   return (
@@ -23,6 +22,7 @@ export function FormPasswordField({
       </label>
       <PasswordInput
         {...inputProps}
+        ref={ref}
         id={id}
         aria-describedby={error ? errorId : undefined}
         hasError={Boolean(error)}
@@ -35,4 +35,4 @@ export function FormPasswordField({
       )}
     </div>
   );
-}
+});
