@@ -6,7 +6,7 @@ export const baseRegistrationFields = {
   email: z.string().email("Saisissez une adresse e-mail valide."),
   password: z
     .string()
-    .min(8, "Le mot de passe doit contenir au moins 8 caractères."),
+    .min(12, "Le mot de passe doit contenir au moins 12 caractères.").max(128, "128 caractères maximum."),
   confirmPassword: z.string().min(1, "Confirmez votre mot de passe."),
 };
 

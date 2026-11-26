@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./(dashboard)/medecin/doctor.css";
 
 export const metadata: Metadata = {
+  icons: { icon: "/doctor-icon.svg" },
   title: {
     default: "MediRadar",
     template: "%s | MediRadar",

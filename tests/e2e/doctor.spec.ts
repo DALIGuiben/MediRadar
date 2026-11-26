@@ -1,23 +1,28 @@
 import { test as base, expect } from "@playwright/test";
+import { signIn, makeSelectable } from "./auth";
+
+base.beforeEach(async ({ page }) => {
+  await signIn(page);
+});
 
 const test = base.extend<{ browserChecks: void }>({
   browserChecks: [
     async ({ page }, use) => {
       const errors: string[] = [];
-      const backendCalls: string[] = [];
+      const directDatabaseCalls: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (message) => {
         if (message.type() === "error") errors.push(message.text());
       });
       page.on("request", (request) => {
-        if (request.url().includes("/api/") || request.url().includes(":8000"))
-          backendCalls.push(request.url());
+        if (new URL(request.url()).hostname.endsWith("supabase.co"))
+          directDatabaseCalls.push(request.url());
       });
       await use();
       expect(errors, "No browser runtime or console errors").toEqual([]);
       expect(
-        backendCalls,
-        "The doctor prototype never calls a backend",
+        directDatabaseCalls,
+        "The browser never accesses Supabase directly",
       ).toEqual([]);
     },
     { auto: true },
@@ -104,8 +109,9 @@ test("patient search, detail and context passed to the assistant", async ({
     page.getByRole("heading", { name: "Historique récent" }),
   ).toBeVisible();
   await page
+    .getByRole("listitem")
+    .filter({ hasText: "Metformine 850 mg" })
     .getByRole("link", { name: "Évaluer une alternative" })
-    .first()
     .click();
   await expect(
     page.getByRole("radio", { name: /Metformine 850 mg/ }),
@@ -160,10 +166,13 @@ test("substitution requires patient review, displays loading, supports ignore, c
   const blocked = page.getByRole("article").filter({
     has: page.getByRole("heading", { name: "Alternative thérapeutique B" }),
   });
+  await makeSelectable(page);
+  if (!(await blocked.count()))
+    await page.getByRole("button", { name: /Réafficher/ }).click();
   await expect(
     blocked.getByRole("button", { name: "Sélectionner cette alternative" }),
   ).toBeDisabled();
-  await blocked.getByRole("button", { name: "Ignorer" }).click();
+  await blocked.getByRole("button", { name: "Rejeter" }).click();
   await expect(blocked).toHaveCount(0);
   await page.getByRole("button", { name: /Réafficher/ }).click();
   await expect(blocked).toBeVisible();
@@ -181,16 +190,12 @@ test("substitution requires patient review, displays loading, supports ignore, c
     .getByRole("button", { name: "Sélectionner cette alternative" })
     .click();
   await modal.getByRole("button", { name: "Annuler", exact: true }).click();
-  await expect(page.getByText(/sélection confirmée localement/i)).toHaveCount(
-    0,
-  );
+  await expect(page.getByText(/décision enregistrée/i)).toHaveCount(0);
   await first
     .getByRole("button", { name: "Sélectionner cette alternative" })
     .click();
   await modal.getByRole("button", { name: "Confirmer", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText(
-    "sélection confirmée localement",
-  );
+  await expect(page.getByRole("status")).toContainText("décision enregistrée");
   await expect(page.getByRole("status")).toContainText(
     "Aucune prescription créée",
   );
@@ -289,6 +294,7 @@ test("substitution remains usable at 320px and confirmation retains keyboard foc
   const alternative = page
     .getByRole("article")
     .filter({ has: page.getByRole("heading", { name: "Metformine 1000 mg" }) });
+  await makeSelectable(page);
   await alternative
     .getByRole("button", { name: "Sélectionner cette alternative" })
     .click();
@@ -313,7 +319,7 @@ test("notification filter, settings and logout dialogs", async ({ page }) => {
   await page.goto("/medecin");
   await page
     .getByRole("button", {
-      name: "Afficher les notifications de démonstration",
+      name: "Afficher les notifications",
     })
     .click();
   await page
@@ -351,5 +357,54 @@ base(
         page.getByRole("link", { name: "Retour au tableau de bord" }),
       ).toBeVisible();
     }
+  },
+);
+
+base(
+  "substitution API failure offers retry and recovers with live database results",
+  async ({ page }) => {
+    const runtimeErrors: string[] = [];
+    page.on("pageerror", (error) => runtimeErrors.push(error.message));
+    await page.route("**/api/backend/doctor/substitutions?**", (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": "http://localhost:3000" },
+        body: JSON.stringify({ detail: "Database temporarily unavailable" }),
+      }),
+    );
+    await page.goto(
+      "/medecin/substitutions?medicine=metformin&patient=PAT-2026-0018",
+    );
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
+    await page.getByRole("checkbox").check();
+    await page
+      .getByRole("button", { name: "Rechercher les alternatives" })
+      .click();
+    await expect(
+      page.getByText("Impossible de charger les alternatives."),
+    ).toBeVisible();
+    await page.unroute("**/api/backend/doctor/substitutions?**");
+    await page.getByRole("button", { name: "Réessayer" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Metformine 1000 mg" }),
+    ).toBeVisible();
+    await makeSelectable(page);
+    await page.route("**/api/backend/doctor/substitutions/decisions", (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ detail: "Decision temporarily unavailable" }),
+      }),
+    );
+    await page.getByRole("button", { name: "Sélectionner cette alternative" }).first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Confirmer", exact: true }).click();
+    await expect(dialog.getByRole("alert")).toHaveText("Decision temporarily unavailable");
+    await page.unroute("**/api/backend/doctor/substitutions/decisions");
+    await dialog.getByRole("button", { name: "Confirmer", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole("status")).toContainText("décision enregistrée");
+    expect(runtimeErrors).toEqual([]);
   },
 );

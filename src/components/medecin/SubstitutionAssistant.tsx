@@ -26,8 +26,9 @@ export function SubstitutionAssistant({
   initialPatient?: string;
 }) {
   const [step, setStep] = useState(0);
+  const [availableMedicines, setAvailableMedicines] = useState(medicines);
   const [medicineId, setMedicineId] = useState(
-    medicines.some((medicine) => medicine.id === initialMedicine)
+    availableMedicines.some((medicine) => medicine.id === initialMedicine)
       ? initialMedicine!
       : "",
   );
@@ -40,13 +41,15 @@ export function SubstitutionAssistant({
   const [alternatives, setAlternatives] = useState<Alternative[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [ignored, setIgnored] = useState<string[]>([]);
   const [pending, setPending] = useState<Alternative | null>(null);
   const [confirmed, setConfirmed] = useState<Alternative | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const confirmationStatus = useRef<HTMLDivElement>(null);
   const requestId = useRef(0);
-  const medicine = medicines.find((item) => item.id === medicineId);
+  const medicine = availableMedicines.find((item) => item.id === medicineId);
   const patient = patients.find((item) => item.id === patientId);
   useEffect(() => {
     if (confirmed) confirmationStatus.current?.focus();
@@ -77,7 +80,17 @@ export function SubstitutionAssistant({
         medicine.id,
         patient.id,
       );
-      if (requestId.current === currentRequest) setAlternatives(results);
+      if (requestId.current === currentRequest) {
+        setAlternatives(results);
+        setIgnored(
+          results
+            .filter((a) => a.decisionStatus === "rejected")
+            .map((a) => a.id),
+        );
+        setConfirmed(
+          results.find((a) => a.decisionStatus === "accepted") ?? null,
+        );
+      }
     } catch {
       if (requestId.current === currentRequest) setError(true);
     } finally {
@@ -87,6 +100,44 @@ export function SubstitutionAssistant({
   const visible = alternatives.filter(
     (alternative) => !ignored.includes(alternative.id),
   );
+  async function recordDecision(
+    alternative: Alternative,
+    status: "accepted" | "rejected",
+  ) {
+    if (!medicine || !patient) return;
+    setSaving(true);
+    setSaveError("");
+    try {
+      await substitutionService.decide(
+        medicine.id,
+        patient.id,
+        alternative.id,
+        status,
+      );
+      setAlternatives((items) =>
+        items.map((item) =>
+          item.id === alternative.id
+            ? { ...item, decisionStatus: status }
+            : item,
+        ),
+      );
+      if (status === "accepted") {
+        setConfirmed(alternative);
+        setPending(null);
+      } else {
+        setIgnored((items) => [...items, alternative.id]);
+        if (confirmed?.id === alternative.id) setConfirmed(null);
+      }
+    } catch (err) {
+      setSaveError(
+        err instanceof Error
+          ? err.message
+          : "Impossible d’enregistrer la décision.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
   return (
     <div className="assistant">
       <ol className="stepper" aria-label="Étapes de la substitution">
@@ -117,10 +168,11 @@ export function SubstitutionAssistant({
             </p>
             <div className="assistant-columns">
               <MedicineSearch
-                medicines={medicines}
+                medicines={availableMedicines}
                 selectedId={medicineId}
-                onSelect={(id) => {
-                  setMedicineId(id);
+                onSelect={(selected) => {
+                  setAvailableMedicines((items) => items.some((item) => item.id === selected.id) ? items : [selected, ...items]);
+                  setMedicineId(selected.id);
                   setReviewed(false);
                   clearResults();
                 }}
@@ -155,9 +207,9 @@ export function SubstitutionAssistant({
                   </p>
                 )}
                 <p className="muted small">
-                  Le scénario avec alternatives est disponible pour Metformine
-                  850 mg. Les autres médicaments illustrent l’absence de
-                  résultat.
+                  Les alternatives disponibles proviennent des données de
+                  démonstration enregistrées. Aucune proposition clinique n’est
+                  générée.
                 </p>
               </div>
             </div>
@@ -259,13 +311,11 @@ export function SubstitutionAssistant({
                   >
                     <Check size={22} />
                     <div>
-                      <strong>
-                        {confirmed.name} : sélection confirmée localement
-                      </strong>
+                      <strong>{confirmed.name} : décision enregistrée</strong>
                       <p>
                         Pour {patient?.firstName} {patient?.lastName}. Aucune
-                        prescription créée et aucune donnée envoyée. La
-                        validation clinique reste de votre responsabilité.
+                        prescription créée automatiquement. La validation
+                        clinique reste de votre responsabilité.
                       </p>
                     </div>
                   </div>
@@ -277,10 +327,9 @@ export function SubstitutionAssistant({
                         key={alternative.id}
                         alternative={alternative}
                         selected={confirmed?.id === alternative.id}
+                        busy={saving}
                         onSelect={() => setPending(alternative)}
-                        onIgnore={() =>
-                          setIgnored((items) => [...items, alternative.id])
-                        }
+                        onIgnore={() => recordDecision(alternative, "rejected")}
                       />
                     ))}
                   </div>
@@ -288,7 +337,7 @@ export function SubstitutionAssistant({
                   <EmptyState
                     title={
                       alternatives.length
-                        ? "Toutes les alternatives ont été ignorées."
+                        ? "Toutes les alternatives ont été rejetées."
                         : "Aucune alternative trouvée."
                     }
                     description="Aucune proposition clinique n’est générée. Vous pouvez choisir un autre médicament ou patient."
@@ -299,7 +348,7 @@ export function SubstitutionAssistant({
                     className="button button-secondary"
                     onClick={() => setIgnored([])}
                   >
-                    Réafficher les alternatives ignorées ({ignored.length})
+                    Réafficher les alternatives rejetées ({ignored.length})
                   </button>
                 )}
               </>
@@ -331,11 +380,23 @@ export function SubstitutionAssistant({
           </>
         )}
       </section>
+      {saveError && !pending && (
+        <p role="alert" className="notice notice-critical">
+          {saveError}
+        </p>
+      )}
       {pending && (
         <Modal
           title="Confirmer la sélection ?"
-          onClose={() => setPending(null)}
+          onClose={() => {
+            if (!saving) setPending(null);
+          }}
         >
+          {saveError && (
+            <p role="alert" className="notice notice-critical">
+              {saveError}
+            </p>
+          )}
           <p>
             <strong>{pending.name}</strong> pour {patient?.firstName}{" "}
             {patient?.lastName}.
@@ -346,25 +407,24 @@ export function SubstitutionAssistant({
           </p>
           <div className="notice notice-warning">
             <p>
-              Validation médicale requise. Cette sélection reste locale et ne
-              sera pas conservée après avoir quitté la page.
+              Validation médicale requise. Votre décision sera enregistrée dans
+              le dossier, sans créer ni modifier une prescription.
             </p>
           </div>
           <div className="button-row">
             <button
               className="button button-secondary"
+              disabled={saving}
               onClick={() => setPending(null)}
             >
               Annuler
             </button>
             <button
               className="button"
-              onClick={() => {
-                setConfirmed(pending);
-                setPending(null);
-              }}
+              disabled={saving}
+              onClick={() => recordDecision(pending, "accepted")}
             >
-              Confirmer
+              {saving ? "Enregistrement…" : "Confirmer"}
             </button>
           </div>
         </Modal>

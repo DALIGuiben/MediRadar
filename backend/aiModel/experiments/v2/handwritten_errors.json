@@ -1,0 +1,156 @@
+[
+  {
+    "text": "anyone in rades with some Lantus pens? we're down to the last one and nobody has it",
+    "true": "NEED",
+    "predicted": "NR",
+    "confidence": 0.877,
+    "probabilities": {
+      "NEED": 0.072,
+      "Available": 0.051,
+      "NR": 0.877
+    }
+  },
+  {
+    "text": "been hunting for Ozempic for weeks, zero stock in the capital",
+    "true": "NEED",
+    "predicted": "NR",
+    "confidence": 0.725,
+    "probabilities": {
+      "NEED": 0.153,
+      "Available": 0.122,
+      "NR": 0.725
+    }
+  },
+  {
+    "text": "Our pharmacist says the Xarelto supply is blocked at the central pharmacy. Where do people get it??",
+    "true": "NEED",
+    "predicted": "Available",
+    "confidence": 0.575,
+    "probabilities": {
+      "NEED": 0.414,
+      "Available": 0.575,
+      "NR": 0.011
+    }
+  },
+  {
+    "text": "Still no sign of Humalog in Gafsa. How are diabetics supposed to manage?",
+    "true": "NEED",
+    "predicted": "NR",
+    "confidence": 0.693,
+    "probabilities": {
+      "NEED": 0.289,
+      "Available": 0.019,
+      "NR": 0.693
+    }
+  },
+  {
+    "text": "Can't refill my Coumadin prescription, pharmacies say it's not available nationally",
+    "true": "NEED",
+    "predicted": "Available",
+    "confidence": 0.712,
+    "probabilities": {
+      "NEED": 0.285,
+      "Available": 0.712,
+      "NR": 0.002
+    }
+  },
+  {
+    "text": "The shelves are bare - no Amaryl in Djerba for the second week",
+    "true": "NEED",
+    "predicted": "NR",
+    "confidence": 0.651,
+    "probabilities": {
+      "NEED": 0.273,
+      "Available": 0.076,
+      "NR": 0.651
+    }
+  },
+  {
+    "text": "Where are you all getting Novomix these days? I've had no success",
+    "true": "NEED",
+    "predicted": "NR",
+    "confidence": 0.639,
+    "probabilities": {
+      "NEED": 0.357,
+      "Available": 0.004,
+      "NR": 0.639
+    }
+  },
+  {
+    "text": "Humalog back on the shelves in Gafsa, I saw several boxes",
+    "true": "Available",
+    "predicted": "NR",
+    "confidence": 0.902,
+    "probabilities": {
+      "NEED": 0.008,
+      "Available": 0.09,
+      "NR": 0.902
+    }
+  },
+  {
+    "text": "Insulatard is in stock at the hospital pharmacy since Monday",
+    "true": "Available",
+    "predicted": "NEED",
+    "confidence": 0.546,
+    "probabilities": {
+      "NEED": 0.546,
+      "Available": 0.454,
+      "NR": 0.0
+    }
+  },
+  {
+    "text": "Amaryl is back in Djerba, my pharmacy has it",
+    "true": "Available",
+    "predicted": "NEED",
+    "confidence": 0.617,
+    "probabilities": {
+      "NEED": 0.617,
+      "Available": 0.377,
+      "NR": 0.007
+    }
+  },
+  {
+    "text": "Aerius is back at my pharmacy, no shortage anymore",
+    "true": "Available",
+    "predicted": "NEED",
+    "confidence": 0.88,
+    "probabilities": {
+      "NEED": 0.88,
+      "Available": 0.108,
+      "NR": 0.012
+    }
+  },
+  {
+    "text": "I was lucky, Eliquis was in stock in Mahdia this morning",
+    "true": "Available",
+    "predicted": "NR",
+    "confidence": 0.569,
+    "probabilities": {
+      "NEED": 0.033,
+      "Available": 0.397,
+      "NR": 0.569
+    }
+  },
+  {
+    "text": "The heat in Djerba this week is unbearable",
+    "true": "NR",
+    "predicted": "Available",
+    "confidence": 0.905,
+    "probabilities": {
+      "NEED": 0.023,
+      "Available": 0.905,
+      "NR": 0.072
+    }
+  },
+  {
+    "text": "Price of Levothyrox went up 10 percent, has anyone noticed?",
+    "true": "NR",
+    "predicted": "NEED",
+    "confidence": 0.492,
+    "probabilities": {
+      "NEED": 0.492,
+      "Available": 0.043,
+      "NR": 0.465
+    }
+  }
+]

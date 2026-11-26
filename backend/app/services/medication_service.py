@@ -1,14 +1,15 @@
-from sqlmodel import Session, select
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.schemas.medication import Medication
 
 
-def list_medications(session: Session) -> list[Medication]:
-    return list(session.exec(select(Medication)).all())
+async def list_medications(session: AsyncSession) -> list[Medication]:
+    return list((await session.scalars(select(Medication))).all())
 
 
-def create_medication(session: Session, medication: Medication) -> Medication:
+async def create_medication(session: AsyncSession, medication: Medication) -> Medication:
     session.add(medication)
-    session.commit()
-    session.refresh(medication)
+    await session.commit()
+    await session.refresh(medication)
     return medication

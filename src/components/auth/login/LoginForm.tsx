@@ -46,8 +46,10 @@ export function LoginForm({ accountCreated = false }: LoginFormProps) {
       const response = await authService.login({
         email: values.email,
         password: values.password,
+        remember_me: values.rememberMe,
       });
       router.push(roleDestinations[response.user.role]);
+      router.refresh();
     } catch (error) {
       setLoginError(
         error instanceof Error
@@ -191,7 +193,7 @@ export function LoginForm({ accountCreated = false }: LoginFormProps) {
                 type="button"
                 onClick={() =>
                   setLoginError(
-                    "La récupération du mot de passe sera disponible prochainement.",
+                    "Pour la démonstration, contactez le responsable du projet afin de réinitialiser votre accès.",
                   )
                 }
                 className="rounded-md text-sm font-semibold text-blue-700 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"

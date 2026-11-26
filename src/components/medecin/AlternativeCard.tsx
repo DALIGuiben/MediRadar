@@ -6,11 +6,13 @@ export function AlternativeCard({
   onSelect,
   onIgnore,
   selected,
+  busy = false,
 }: {
   alternative: Alternative;
   onSelect: () => void;
   onIgnore: () => void;
   selected: boolean;
+  busy?: boolean;
 }) {
   return (
     <article
@@ -70,19 +72,17 @@ export function AlternativeCard({
       <div className="button-row">
         <button
           className="button"
-          disabled={alternative.blocked || selected}
+          disabled={alternative.blocked || selected || busy}
           onClick={onSelect}
         >
-          {selected
-            ? "Sélection confirmée localement"
-            : "Sélectionner cette alternative"}
+          {selected ? "Décision enregistrée" : "Sélectionner cette alternative"}
         </button>
         <button
           className="button button-secondary"
           onClick={onIgnore}
-          disabled={selected}
+          disabled={busy}
         >
-          Ignorer
+          Rejeter
         </button>
       </div>
     </article>

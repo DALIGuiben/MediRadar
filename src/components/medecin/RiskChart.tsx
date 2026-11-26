@@ -8,6 +8,19 @@ export function RiskChart({
   title?: string;
   medicine: string;
 }) {
+  const label = (value: string) =>
+    new Intl.DateTimeFormat("fr-FR", {
+      day: "2-digit",
+      month: "short",
+      timeZone: "UTC",
+    }).format(new Date(value));
+  if (!points.length)
+    return (
+      <section className="panel chart-panel">
+        <h2>{title}</h2>
+        <p className="muted">Aucun historique disponible.</p>
+      </section>
+    );
   const coordinates = points
     .map(
       (point, index) =>
@@ -19,7 +32,9 @@ export function RiskChart({
       <div className="section-heading">
         <div>
           <h2>{title}</h2>
-          <p className="muted small">{medicine} · 7 derniers jours</p>
+          <p className="muted small">
+            {medicine} · {label(points[0].date)} – {label(points.at(-1)!.date)}
+          </p>
         </div>
         <span className="chart-legend">
           <span />
@@ -73,7 +88,7 @@ export function RiskChart({
               fontSize="11"
               textAnchor="middle"
             >
-              {point.date}
+              {label(point.date)}
             </text>
           </g>
         ))}

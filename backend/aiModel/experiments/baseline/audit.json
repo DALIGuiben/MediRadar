@@ -1,0 +1,28 @@
+{
+  "source_sha256": "87514ad598b4d12122a9fbfeab0e6a50f538e3e2eb45c604f35fa714f1cc761c",
+  "rows": 14000,
+  "nulls": {
+    "text": 0,
+    "label": 0
+  },
+  "labels_raw": {
+    "NEED": 5396,
+    "NR": 4833,
+    "Available": 3771
+  },
+  "empty_normalized_text": 0,
+  "exact_duplicate_rows": 880,
+  "normalized_duplicate_rows": 1288,
+  "conflicting_normalized_groups": 0,
+  "character_lengths": {
+    "count": 14000.0,
+    "mean": 226.68492857142857,
+    "std": 99.23999402470997,
+    "min": 20.0,
+    "50%": 235.0,
+    "90%": 303.0,
+    "95%": 334.0,
+    "99%": 493.02000000000044,
+    "max": 2758.0
+  }
+}

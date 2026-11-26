@@ -1,14 +1,4 @@
-from sqlmodel import SQLModel, Session, create_engine
+"""Compatibility import for the existing medication endpoints."""
+from app.db.session import engine, get_session
 
-from app.config import settings
-
-engine = create_engine(settings.database_url, echo=True)
-
-
-def create_db_and_tables():
-    SQLModel.metadata.create_all(engine)
-
-
-def get_session():
-    with Session(engine) as session:
-        yield session
+__all__ = ["engine", "get_session"]

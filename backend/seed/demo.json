@@ -1,0 +1,779 @@
+{
+  "medicines": [
+    {
+      "id": "metformin",
+      "name": "Metformine 850 mg",
+      "activeIngredient": "Metformine",
+      "dosage": "850 mg",
+      "form": "Comprimé",
+      "therapeuticClass": "Antidiabétique"
+    },
+    {
+      "id": "amlodipine",
+      "name": "Amlodipine 5 mg",
+      "activeIngredient": "Amlodipine",
+      "dosage": "5 mg",
+      "form": "Comprimé",
+      "therapeuticClass": "Antihypertenseur"
+    },
+    {
+      "id": "insulin",
+      "name": "Insuline glargine 100 UI/ml",
+      "activeIngredient": "Insuline glargine",
+      "dosage": "100 UI/ml",
+      "form": "Solution injectable",
+      "therapeuticClass": "Antidiabétique"
+    },
+    {
+      "id": "salbutamol",
+      "name": "Salbutamol 100 µg",
+      "activeIngredient": "Salbutamol",
+      "dosage": "100 µg",
+      "form": "Inhalateur",
+      "therapeuticClass": "Bronchodilatateur"
+    },
+    {
+      "id": "levothyroxine",
+      "name": "Lévothyroxine 50 µg",
+      "activeIngredient": "Lévothyroxine",
+      "dosage": "50 µg",
+      "form": "Comprimé",
+      "therapeuticClass": "Hormone thyroïdienne"
+    },
+    {
+      "id": "amoxicillin",
+      "name": "Amoxicilline 1 g",
+      "activeIngredient": "Amoxicilline",
+      "dosage": "1 g",
+      "form": "Comprimé",
+      "therapeuticClass": "Antibiotique"
+    },
+    {
+      "id": "omeprazole",
+      "name": "Oméprazole 20 mg",
+      "activeIngredient": "Oméprazole",
+      "dosage": "20 mg",
+      "form": "Gélule",
+      "therapeuticClass": "Antisécrétoire gastrique"
+    },
+    {
+      "id": "paracetamol",
+      "name": "Paracétamol 500 mg",
+      "activeIngredient": "Paracétamol",
+      "dosage": "500 mg",
+      "form": "Comprimé",
+      "therapeuticClass": "Antalgique"
+    },
+    {
+      "id": "atorvastatin",
+      "name": "Atorvastatine 20 mg",
+      "activeIngredient": "Atorvastatine",
+      "dosage": "20 mg",
+      "form": "Comprimé",
+      "therapeuticClass": "Hypolipémiant"
+    },
+    {
+      "id": "metformin-1000",
+      "name": "Metformine 1000 mg",
+      "activeIngredient": "Metformine",
+      "dosage": "1000 mg",
+      "form": "Comprimé",
+      "therapeuticClass": "Antidiabétique"
+    }
+  ],
+  "patients": [
+    {
+      "id": "PAT-2026-0018",
+      "firstName": "Ahmed",
+      "lastName": "Ben Salah",
+      "age": 58,
+      "allergies": [
+        "Pénicilline"
+      ],
+      "conditions": [
+        "Diabète de type 2",
+        "Hypertension"
+      ],
+      "activeTreatments": [
+        {
+          "medicineId": "metformin",
+          "name": "Metformine 850 mg"
+        },
+        {
+          "medicineId": "amlodipine",
+          "name": "Amlodipine 5 mg"
+        },
+        {
+          "medicineId": "atorvastatin",
+          "name": "Atorvastatine 20 mg"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-10-12T09:00:00+01:00",
+          "description": "Disponibilité des traitements consultée dans MediRadar."
+        },
+        {
+          "date": "2026-10-10T14:30:00+01:00",
+          "description": "Liste des traitements et allergies revue — dossier de démonstration."
+        }
+      ]
+    },
+    {
+      "id": "PAT-2026-0031",
+      "firstName": "Sarra",
+      "lastName": "Mansouri",
+      "age": 46,
+      "allergies": [],
+      "conditions": [
+        "Hypothyroïdie"
+      ],
+      "activeTreatments": [
+        {
+          "medicineId": "levothyroxine",
+          "name": "Lévothyroxine 50 µg"
+        },
+        {
+          "medicineId": "omeprazole",
+          "name": "Oméprazole 20 mg"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-10-12T09:00:00+01:00",
+          "description": "Disponibilité des traitements consultée dans MediRadar."
+        },
+        {
+          "date": "2026-10-10T14:30:00+01:00",
+          "description": "Liste des traitements et allergies revue — dossier de démonstration."
+        }
+      ]
+    },
+    {
+      "id": "PAT-2026-0042",
+      "firstName": "Youssef",
+      "lastName": "Trabelsi",
+      "age": 65,
+      "allergies": [
+        "Sulfamides"
+      ],
+      "conditions": [
+        "Diabète",
+        "Hypertension"
+      ],
+      "activeTreatments": [
+        {
+          "medicineId": "insulin",
+          "name": "Insuline glargine 100 UI/ml"
+        },
+        {
+          "medicineId": "amlodipine",
+          "name": "Amlodipine 5 mg"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-10-12T09:00:00+01:00",
+          "description": "Disponibilité des traitements consultée dans MediRadar."
+        },
+        {
+          "date": "2026-10-10T14:30:00+01:00",
+          "description": "Liste des traitements et allergies revue — dossier de démonstration."
+        }
+      ]
+    },
+    {
+      "id": "PAT-2026-0056",
+      "firstName": "Inès",
+      "lastName": "Gharbi",
+      "age": 34,
+      "allergies": [],
+      "conditions": [
+        "Asthme"
+      ],
+      "activeTreatments": [
+        {
+          "medicineId": "salbutamol",
+          "name": "Salbutamol 100 µg"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-10-12T09:00:00+01:00",
+          "description": "Disponibilité des traitements consultée dans MediRadar."
+        },
+        {
+          "date": "2026-10-10T14:30:00+01:00",
+          "description": "Liste des traitements et allergies revue — dossier de démonstration."
+        }
+      ]
+    },
+    {
+      "id": "PAT-2026-0063",
+      "firstName": "Leïla",
+      "lastName": "Haddad",
+      "age": 52,
+      "allergies": [],
+      "conditions": [
+        "Diabète de type 2"
+      ],
+      "activeTreatments": [
+        {
+          "medicineId": "metformin",
+          "name": "Metformine 850 mg"
+        },
+        {
+          "medicineId": "atorvastatin",
+          "name": "Atorvastatine 20 mg"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-10-12T09:00:00+01:00",
+          "description": "Disponibilité des traitements consultée dans MediRadar."
+        },
+        {
+          "date": "2026-10-10T14:30:00+01:00",
+          "description": "Liste des traitements et allergies revue — dossier de démonstration."
+        }
+      ]
+    },
+    {
+      "id": "PAT-2026-0074",
+      "firstName": "Karim",
+      "lastName": "Bouzid",
+      "age": 41,
+      "allergies": [
+        "Pénicilline"
+      ],
+      "conditions": [
+        "Reflux gastro-œsophagien"
+      ],
+      "activeTreatments": [
+        {
+          "medicineId": "omeprazole",
+          "name": "Oméprazole 20 mg"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-10-12T09:00:00+01:00",
+          "description": "Disponibilité des traitements consultée dans MediRadar."
+        },
+        {
+          "date": "2026-10-10T14:30:00+01:00",
+          "description": "Liste des traitements et allergies revue — dossier de démonstration."
+        }
+      ]
+    },
+    {
+      "id": "PAT-2026-0085",
+      "firstName": "Nour",
+      "lastName": "Ayari",
+      "age": 29,
+      "allergies": [],
+      "conditions": [
+        "Hypothyroïdie"
+      ],
+      "activeTreatments": [
+        {
+          "medicineId": "levothyroxine",
+          "name": "Lévothyroxine 50 µg"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-10-12T09:00:00+01:00",
+          "description": "Disponibilité des traitements consultée dans MediRadar."
+        },
+        {
+          "date": "2026-10-10T14:30:00+01:00",
+          "description": "Liste des traitements et allergies revue — dossier de démonstration."
+        }
+      ]
+    },
+    {
+      "id": "PAT-2026-0096",
+      "firstName": "Hatem",
+      "lastName": "Saïdi",
+      "age": 72,
+      "allergies": [],
+      "conditions": [
+        "Hypertension"
+      ],
+      "activeTreatments": [
+        {
+          "medicineId": "amlodipine",
+          "name": "Amlodipine 5 mg"
+        },
+        {
+          "medicineId": "atorvastatin",
+          "name": "Atorvastatine 20 mg"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-10-12T09:00:00+01:00",
+          "description": "Disponibilité des traitements consultée dans MediRadar."
+        },
+        {
+          "date": "2026-10-10T14:30:00+01:00",
+          "description": "Liste des traitements et allergies revue — dossier de démonstration."
+        }
+      ]
+    }
+  ],
+  "alerts": [
+    {
+      "id": "alert-001",
+      "medicineId": "metformin",
+      "medicine": "Metformine 850 mg",
+      "activeIngredient": "Metformine",
+      "region": "Tunis",
+      "riskScore": 92,
+      "level": "critical",
+      "stockStatus": "Stock très faible",
+      "affectedPharmacies": 14,
+      "lowStockPharmacies": 7,
+      "availablePharmacies": 3,
+      "detectedAt": "2026-10-12T08:30:00+01:00",
+      "prescriptionIncrease": 34,
+      "history": [
+        {
+          "date": "06 oct.",
+          "score": 38
+        },
+        {
+          "date": "07 oct.",
+          "score": 42
+        },
+        {
+          "date": "08 oct.",
+          "score": 48
+        },
+        {
+          "date": "09 oct.",
+          "score": 57
+        },
+        {
+          "date": "10 oct.",
+          "score": 68
+        },
+        {
+          "date": "11 oct.",
+          "score": 81
+        },
+        {
+          "date": "12 oct.",
+          "score": 92
+        }
+      ]
+    },
+    {
+      "id": "alert-002",
+      "medicineId": "amlodipine",
+      "medicine": "Amlodipine 5 mg",
+      "activeIngredient": "Amlodipine",
+      "region": "Tunis",
+      "riskScore": 78,
+      "level": "high",
+      "stockStatus": "Disponibilité limitée",
+      "affectedPharmacies": 9,
+      "lowStockPharmacies": 5,
+      "availablePharmacies": 8,
+      "detectedAt": "2026-10-12T10:10:00+01:00",
+      "prescriptionIncrease": 22,
+      "history": [
+        {
+          "date": "06 oct.",
+          "score": 32
+        },
+        {
+          "date": "07 oct.",
+          "score": 36
+        },
+        {
+          "date": "08 oct.",
+          "score": 41
+        },
+        {
+          "date": "09 oct.",
+          "score": 48
+        },
+        {
+          "date": "10 oct.",
+          "score": 58
+        },
+        {
+          "date": "11 oct.",
+          "score": 69
+        },
+        {
+          "date": "12 oct.",
+          "score": 78
+        }
+      ]
+    },
+    {
+      "id": "alert-003",
+      "medicineId": "insulin",
+      "medicine": "Insuline glargine 100 UI/ml",
+      "activeIngredient": "Insuline glargine",
+      "region": "Ariana",
+      "riskScore": 87,
+      "level": "critical",
+      "stockStatus": "Stock très faible",
+      "affectedPharmacies": 12,
+      "lowStockPharmacies": 6,
+      "availablePharmacies": 2,
+      "detectedAt": "2026-10-12T09:15:00+01:00",
+      "prescriptionIncrease": 28,
+      "history": [
+        {
+          "date": "06 oct.",
+          "score": 36
+        },
+        {
+          "date": "07 oct.",
+          "score": 40
+        },
+        {
+          "date": "08 oct.",
+          "score": 45
+        },
+        {
+          "date": "09 oct.",
+          "score": 54
+        },
+        {
+          "date": "10 oct.",
+          "score": 64
+        },
+        {
+          "date": "11 oct.",
+          "score": 77
+        },
+        {
+          "date": "12 oct.",
+          "score": 87
+        }
+      ]
+    },
+    {
+      "id": "alert-004",
+      "medicineId": "salbutamol",
+      "medicine": "Salbutamol 100 µg",
+      "activeIngredient": "Salbutamol",
+      "region": "Ben Arous",
+      "riskScore": 84,
+      "level": "critical",
+      "stockStatus": "Stock très faible",
+      "affectedPharmacies": 11,
+      "lowStockPharmacies": 4,
+      "availablePharmacies": 3,
+      "detectedAt": "2026-10-12T09:15:00+01:00",
+      "prescriptionIncrease": 31,
+      "history": [
+        {
+          "date": "06 oct.",
+          "score": 35
+        },
+        {
+          "date": "07 oct.",
+          "score": 38
+        },
+        {
+          "date": "08 oct.",
+          "score": 44
+        },
+        {
+          "date": "09 oct.",
+          "score": 52
+        },
+        {
+          "date": "10 oct.",
+          "score": 62
+        },
+        {
+          "date": "11 oct.",
+          "score": 74
+        },
+        {
+          "date": "12 oct.",
+          "score": 84
+        }
+      ]
+    },
+    {
+      "id": "alert-005",
+      "medicineId": "levothyroxine",
+      "medicine": "Lévothyroxine 50 µg",
+      "activeIngredient": "Lévothyroxine",
+      "region": "Manouba",
+      "riskScore": 66,
+      "level": "high",
+      "stockStatus": "Disponibilité limitée",
+      "affectedPharmacies": 6,
+      "lowStockPharmacies": 8,
+      "availablePharmacies": 9,
+      "detectedAt": "2026-10-12T09:15:00+01:00",
+      "prescriptionIncrease": 16,
+      "history": [
+        {
+          "date": "06 oct.",
+          "score": 27
+        },
+        {
+          "date": "07 oct.",
+          "score": 30
+        },
+        {
+          "date": "08 oct.",
+          "score": 34
+        },
+        {
+          "date": "09 oct.",
+          "score": 41
+        },
+        {
+          "date": "10 oct.",
+          "score": 49
+        },
+        {
+          "date": "11 oct.",
+          "score": 58
+        },
+        {
+          "date": "12 oct.",
+          "score": 66
+        }
+      ]
+    },
+    {
+      "id": "alert-006",
+      "medicineId": "amoxicillin",
+      "medicine": "Amoxicilline 1 g",
+      "activeIngredient": "Amoxicilline",
+      "region": "Sousse",
+      "riskScore": 55,
+      "level": "moderate",
+      "stockStatus": "Disponibilité à surveiller",
+      "affectedPharmacies": 4,
+      "lowStockPharmacies": 6,
+      "availablePharmacies": 12,
+      "detectedAt": "2026-10-12T09:15:00+01:00",
+      "prescriptionIncrease": 12,
+      "history": [
+        {
+          "date": "06 oct.",
+          "score": 23
+        },
+        {
+          "date": "07 oct.",
+          "score": 25
+        },
+        {
+          "date": "08 oct.",
+          "score": 29
+        },
+        {
+          "date": "09 oct.",
+          "score": 34
+        },
+        {
+          "date": "10 oct.",
+          "score": 41
+        },
+        {
+          "date": "11 oct.",
+          "score": 48
+        },
+        {
+          "date": "12 oct.",
+          "score": 55
+        }
+      ]
+    },
+    {
+      "id": "alert-007",
+      "medicineId": "omeprazole",
+      "medicine": "Oméprazole 20 mg",
+      "activeIngredient": "Oméprazole",
+      "region": "Sfax",
+      "riskScore": 43,
+      "level": "moderate",
+      "stockStatus": "Disponibilité à surveiller",
+      "affectedPharmacies": 3,
+      "lowStockPharmacies": 4,
+      "availablePharmacies": 18,
+      "detectedAt": "2026-10-12T09:15:00+01:00",
+      "prescriptionIncrease": 8,
+      "history": [
+        {
+          "date": "06 oct.",
+          "score": 18
+        },
+        {
+          "date": "07 oct.",
+          "score": 20
+        },
+        {
+          "date": "08 oct.",
+          "score": 22
+        },
+        {
+          "date": "09 oct.",
+          "score": 27
+        },
+        {
+          "date": "10 oct.",
+          "score": 32
+        },
+        {
+          "date": "11 oct.",
+          "score": 38
+        },
+        {
+          "date": "12 oct.",
+          "score": 43
+        }
+      ]
+    },
+    {
+      "id": "alert-008",
+      "medicineId": "paracetamol",
+      "medicine": "Paracétamol 500 mg",
+      "activeIngredient": "Paracétamol",
+      "region": "Tunis",
+      "riskScore": 28,
+      "level": "low",
+      "stockStatus": "Disponibilité à surveiller",
+      "affectedPharmacies": 1,
+      "lowStockPharmacies": 3,
+      "availablePharmacies": 24,
+      "detectedAt": "2026-10-12T09:15:00+01:00",
+      "prescriptionIncrease": 4,
+      "history": [
+        {
+          "date": "06 oct.",
+          "score": 12
+        },
+        {
+          "date": "07 oct.",
+          "score": 13
+        },
+        {
+          "date": "08 oct.",
+          "score": 15
+        },
+        {
+          "date": "09 oct.",
+          "score": 17
+        },
+        {
+          "date": "10 oct.",
+          "score": 21
+        },
+        {
+          "date": "11 oct.",
+          "score": 25
+        },
+        {
+          "date": "12 oct.",
+          "score": 28
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "act-1",
+      "description": "Le risque de pénurie de l’Amlodipine est passé à 78 %",
+      "date": "2026-10-12T10:10:00+01:00",
+      "href": "/medecin/alertes/alert-002"
+    },
+    {
+      "id": "act-2",
+      "description": "Données de disponibilité mises à jour par 5 pharmacies",
+      "date": "2026-10-12T09:45:00+01:00",
+      "href": "/medecin/alertes"
+    },
+    {
+      "id": "act-3",
+      "description": "Nouvelle proposition de substitution disponible",
+      "date": "2026-10-12T09:20:00+01:00",
+      "href": "/medecin/substitutions?medicine=metformin"
+    },
+    {
+      "id": "act-4",
+      "description": "Alerte critique détectée pour Metformine 850 mg",
+      "date": "2026-10-12T08:30:00+01:00",
+      "href": "/medecin/alertes/alert-001"
+    },
+    {
+      "id": "act-5",
+      "description": "Disponibilité de la Lévothyroxine actualisée à Manouba",
+      "date": "2026-10-11T16:00:00+01:00",
+      "href": "/medecin/alertes/alert-005"
+    },
+    {
+      "id": "act-6",
+      "description": "Liste des patients suivis mise à jour",
+      "date": "2026-10-11T11:15:00+01:00",
+      "href": "/medecin/patients"
+    }
+  ],
+  "alternatives": [
+    {
+      "id": "alt-1",
+      "name": "Metformine 1000 mg",
+      "activeIngredient": "Metformine",
+      "therapeuticClass": "Antidiabétique",
+      "reason": "Même principe actif",
+      "availability": "Bonne — donnée fictive",
+      "status": "À vérifier",
+      "blocked": false,
+      "warnings": [
+        {
+          "severity": "info",
+          "message": "Option de démonstration, non personnalisée au dossier du patient."
+        },
+        {
+          "severity": "warning",
+          "message": "Dosage différent : aucune équivalence de dose n’est calculée."
+        },
+        {
+          "severity": "warning",
+          "message": "Validation médicale requise : vérifier les allergies, traitements et conditions pertinentes."
+        }
+      ]
+    },
+    {
+      "id": "alt-2",
+      "name": "Alternative thérapeutique B",
+      "activeIngredient": "Non renseigné — scénario fictif",
+      "therapeuticClass": "Antidiabétique",
+      "reason": "Même classe thérapeutique — exemple fictif",
+      "availability": "À confirmer",
+      "status": "Vérification clinique nécessaire",
+      "blocked": true,
+      "warnings": [
+        {
+          "severity": "warning",
+          "message": "Interaction potentielle avec un traitement existant — scénario simulé, non évalué."
+        },
+        {
+          "severity": "critical",
+          "message": "Contre-indication simulée : allergie potentielle. Sélection bloquée dans ce scénario."
+        }
+      ]
+    }
+  ],
+  "doctor": {
+    "code": "demo-doctor",
+    "firstName": "Mohamed",
+    "lastName": "Ali",
+    "specialty": "Médecin généraliste",
+    "referenceRegion": "Tunis"
+  }
+}

@@ -1,8 +1,9 @@
-export type UserRole = "admin" | "medecin" | "pharmacie" | "patient";
+export type UserRole = "doctor" | "pharmacy" | "patient";
 
 export interface LoginCredentials {
   email: string;
   password: string;
+  remember_me?: boolean;
 }
 
 export interface LoginResponse {

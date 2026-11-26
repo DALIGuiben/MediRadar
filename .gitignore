@@ -6,8 +6,12 @@
 __pycache__/
 *.py[cod]
 backend/.venv/
+backend/.venv-ml/
 backend/.venv-qa/
 backend/.uv-cache/
+backend/aiModel/.deps/
+backend/aiModel/data/*.xlsx
+backend/aiModel/model/*.joblib
 
 # next.js
 /.next/

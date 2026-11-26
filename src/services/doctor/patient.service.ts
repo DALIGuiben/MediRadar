@@ -1,11 +1,8 @@
-import { patients } from "@/data/mocks/patients";
+import { apiGet, apiFind } from "@/services/server-api";
+import type { Patient } from "@/types/doctor";
+
 export const patientService = {
-  // Future FastAPI integration: GET /api/v1/doctor/patients
-  async getPatients() {
-    return patients;
-  },
-  // Future FastAPI integration: GET /api/v1/doctor/patients/{id}
-  async getPatientById(id: string) {
-    return patients.find((patient) => patient.id === id);
-  },
+  getPatients: () => apiGet<Patient[]>("/doctor/patients"),
+  getPatientById: (id: string) =>
+    apiFind<Patient>(`/doctor/patients/${encodeURIComponent(id)}`),
 };

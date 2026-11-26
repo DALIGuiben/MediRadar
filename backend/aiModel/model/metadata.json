@@ -1,0 +1,11 @@
+{
+  "labels": [
+    "NEED",
+    "Available",
+    "NR"
+  ],
+  "source_sha256": "87514ad598b4d12122a9fbfeab0e6a50f538e3e2eb45c604f35fa714f1cc761c",
+  "selection": "char_tfidf_lr",
+  "training_seed": 42,
+  "intended_use": "Research baseline; not validated for Tunisian community posts"
+}

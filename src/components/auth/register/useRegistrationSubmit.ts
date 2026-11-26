@@ -15,9 +15,9 @@ export function useRegistrationSubmit() {
     try {
       await authService.register(payload);
       router.push("/login?registered=1");
-    } catch {
+    } catch (error) {
       setSubmissionError(
-        "La création du compte a échoué. Réessayez dans quelques instants.",
+        error instanceof Error ? error.message : "La création du compte a échoué. Réessayez dans quelques instants.",
       );
     }
   };

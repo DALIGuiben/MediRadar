@@ -59,11 +59,11 @@ export function AlertTable({
             onChange={(event) => setRegion(event.target.value)}
           >
             <option value="">Toutes</option>
-            {["Tunis", "Ariana", "Ben Arous", "Manouba", "Sousse", "Sfax"].map(
-              (value) => (
+            {[...new Set(alerts.map((alert) => alert.region))]
+              .sort()
+              .map((value) => (
                 <option key={value}>{value}</option>
-              ),
-            )}
+              ))}
           </select>
         </label>
       </div>
@@ -108,8 +108,8 @@ export function AlertTable({
                     </td>
                     <td>{alert.affectedPharmacies}</td>
                     <td>
-                      <time dateTime={alert.detectedAt}>
-                        {formatDate(alert.detectedAt)}
+                      <time dateTime={alert.updatedAt}>
+                        {formatDate(alert.updatedAt)}
                       </time>
                     </td>
                     <td>

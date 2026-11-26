@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquareText,
   Pill,
   Settings,
   ShieldCheck,
@@ -19,6 +20,10 @@ import {
   X,
 } from "lucide-react";
 import { Modal, trapDialogFocus } from "./Modal";
+import type { DoctorContext } from "@/types/doctor";
+import { formatDate } from "./format";
+import { LogoutButton } from "@/components/portal/LogoutButton";
+import { Notifications } from "@/components/portal/Notifications";
 const navigation = [
   { href: "/medecin", label: "Tableau de bord", icon: LayoutDashboard },
   {
@@ -28,6 +33,7 @@ const navigation = [
   },
   { href: "/medecin/substitutions", label: "Substitutions", icon: Pill },
   { href: "/medecin/patients", label: "Patients", icon: Users },
+  { href: "/communaute", label: "Communauté", icon: MessageSquareText },
 ];
 function SidebarContent({
   close,
@@ -92,7 +98,16 @@ function SidebarContent({
     </>
   );
 }
-export function DoctorShell({ children }: { children: ReactNode }) {
+export function DoctorShell({
+  children,
+  doctor,
+}: {
+  children: ReactNode;
+  doctor?: DoctorContext;
+}) {
+  const doctorName = doctor
+    ? `Dr. ${doctor.firstName} ${doctor.lastName}`
+    : "Profil indisponible";
   const path = usePathname();
   const current = [...navigation]
     .reverse()
@@ -169,17 +184,19 @@ export function DoctorShell({ children }: { children: ReactNode }) {
           <div className="header-actions">
             <button
               className="icon-button notification-button"
-              aria-label="Afficher les notifications de démonstration"
+              aria-label="Afficher les notifications"
               onClick={() => setModal("notifications")}
             >
               <Bell size={20} />
               <span />
             </button>
             <div className="doctor-profile">
-              <span className="avatar">MA</span>
+              <span className="avatar">
+                {doctor ? `${doctor.firstName[0]}${doctor.lastName[0]}` : "—"}
+              </span>
               <div>
-                <strong>Dr. Mohamed Ali</strong>
-                <span>Médecin généraliste</span>
+                <strong>{doctorName}</strong>
+                <span>{doctor?.specialty}</span>
               </div>
             </div>
           </div>
@@ -189,7 +206,12 @@ export function DoctorShell({ children }: { children: ReactNode }) {
         </main>
         <footer className="doctor-footer">
           <span>MediRadar · Veille & continuité des soins</span>
-          <span>Données fictives · 12 octobre 2026</span>
+          <span>
+            Données fictives
+            {doctor?.dataUpdatedAt
+              ? ` · ${formatDate(doctor.dataUpdatedAt)}`
+              : ""}
+          </span>
         </footer>
       </div>
       {modal === "settings" && (
@@ -197,9 +219,12 @@ export function DoctorShell({ children }: { children: ReactNode }) {
           title="Paramètres de démonstration"
           onClose={() => setModal(null)}
         >
-          <p>Profil : Dr. Mohamed Ali · Médecin généraliste</p>
+          <p>
+            Profil : {doctorName} · {doctor?.specialty}
+          </p>
           <p className="muted">
-            Langue : français · Région de référence : Tunis.
+            Langue : français · Région de référence :{" "}
+            {doctor?.referenceRegion ?? "Indisponible"}.
           </p>
           <p className="muted">
             Ce prototype utilise uniquement des données fictives. Aucun
@@ -216,8 +241,8 @@ export function DoctorShell({ children }: { children: ReactNode }) {
           onClose={() => setModal(null)}
         >
           <p>
-            Vous allez revenir à la page de connexion. Les sélections de
-            démonstration ne sont pas enregistrées.
+            Vous allez revenir à la page de connexion. Vos décisions
+            enregistrées restent disponibles dans le dossier.
           </p>
           <div className="button-row">
             <button
@@ -226,19 +251,18 @@ export function DoctorShell({ children }: { children: ReactNode }) {
             >
               Annuler
             </button>
-            <Link className="button" href="/login/medecin">
-              Retour à la connexion
-            </Link>
+            <LogoutButton />
           </div>
         </Modal>
       )}
       {modal === "notifications" && (
-        <Modal
-          title="Notifications de démonstration"
-          onClose={() => setModal(null)}
-        >
-          <p>3 alertes critiques sont à examiner.</p>
-          <p className="muted">Aucune notification réelle n’est envoyée.</p>
+        <Modal title="Notifications" onClose={() => setModal(null)}>
+          <p>
+            {doctor
+              ? `${doctor.criticalAlerts} alertes critiques sont à examiner.`
+              : "Données indisponibles."}
+          </p>
+          <Notifications />
           <Link
             className="button"
             href="/medecin/alertes?level=critical"

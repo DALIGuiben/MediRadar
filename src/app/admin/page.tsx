@@ -1,5 +1,5 @@
-import { WelcomePlaceholder } from "@/components/auth/WelcomePlaceholder";
+import { redirect } from "next/navigation";
 
 export default function AdminPage() {
-  return <WelcomePlaceholder label="Administrateur" />;
+  redirect("/login");
 }

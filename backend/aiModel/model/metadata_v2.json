@@ -1,0 +1,14 @@
+{
+  "labels": [
+    "NEED",
+    "Available",
+    "NR"
+  ],
+  "selection": "word_char_tfidf_svm",
+  "training_seed": 42,
+  "source_sha256": "87514ad598b4d12122a9fbfeab0e6a50f538e3e2eb45c604f35fa714f1cc761c",
+  "community_corpus_sha256": "f4ef65968d7046be30f81c1441bda9b75ab7b3c2d000283706cc4b7f080b8586",
+  "model_version": "mediradar-en-v2-word_char_tfidf_svm",
+  "language": "en",
+  "intended_use": "English medicine-availability post classification (NEED / Available / NR) in shadow mode; must not trigger alerts on its own"
+}
