@@ -14,3 +14,6 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.0,<3",
     "sqlmodel>=0.0.48",
 ]
+
+[project.optional-dependencies]
+rag = ["sentence-transformers>=5.0,<6", "pypdf>=5.0,<7"]

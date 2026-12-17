@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Activity,
+  Bot,
   Bell,
   ChevronRight,
   LayoutDashboard,
@@ -31,6 +32,8 @@ const navigation = [
     label: "Alertes de pénurie",
     icon: TriangleAlert,
   },
+  { href: "/medecin/signalements", label: "Réviser les signalements", icon: MessageSquareText },
+  { href: "/medecin/copilot", label: "Assistant IA", icon: Bot },
   { href: "/medecin/substitutions", label: "Substitutions", icon: Pill },
   { href: "/medecin/patients", label: "Patients", icon: Users },
   { href: "/communaute", label: "Communauté", icon: MessageSquareText },

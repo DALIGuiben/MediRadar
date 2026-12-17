@@ -4,6 +4,7 @@ from app.db.base import Base, SCHEMA
 from app.db.session import engine
 from app.models import doctor  # noqa: F401
 from app.models import platform  # noqa: F401
+from app.models import knowledge  # noqa: F401
 
 
 def include_name(name, type_, parent_names):

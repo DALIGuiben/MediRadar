@@ -13,6 +13,9 @@ import {
   X,
   MessageSquareText,
   UserRound,
+  ScanLine,
+  MapPin,
+  Navigation,
 } from "lucide-react";
 import { LogoutButton } from "./LogoutButton";
 import type { SessionUser } from "@/services/server-api";
@@ -37,6 +40,9 @@ export function PortalShell({
       icon: Pill,
     },
     ...(!pharmacy ? [{ href: "/communaute", label: "Communauté", icon: MessageSquareText }] : []),
+    ...(!pharmacy ? [{ href: "/patient/scanner", label: "Scanner mon ordonnance", icon: ScanLine }] : []),
+    ...(!pharmacy ? [{ href: "/patient/pharmacies", label: "Trouver une pharmacie", icon: Navigation }] : []),
+    ...(pharmacy ? [{ href: "/pharmacie/localisation", label: "Ma localisation", icon: MapPin }] : []),
     { href: root + "/alertes", label: "Alertes", icon: TriangleAlert },
     ...(pharmacy
       ? [

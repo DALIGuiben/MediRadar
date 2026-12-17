@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from app.config import settings
 from app.core.security import passwords, now, ACCESS_COOKIE, REFRESH_COOKIE
 from app.models.platform import User, AuthSession, Pharmacy
-from app.models.doctor import Doctor, Patient
+from app.models.doctor import Doctor, Patient, Region
 from app.schemas.auth import AuthenticatedUser, LoginResponse
 
 dummy_hash = passwords.hash(secrets.token_urlsafe(32))
@@ -29,7 +29,7 @@ def issue(response, user, login_session, refresh_secret):
     response.set_cookie(ACCESS_COOKIE, token, max_age=settings.access_token_expire_minutes * 60, **common)
     response.set_cookie(REFRESH_COOKIE, f"{login_session.id}.{refresh_secret}", max_age=max(0, int((login_session.expires_at-now()).total_seconds())), **common)
     response.headers["Cache-Control"] = "no-store"
-    return LoginResponse(access_token=token, token_type="bearer", user=public_user(user))
+    return LoginResponse(user=public_user(user))
 
 async def login(session, data, response):
     user = await session.scalar(select(User).where(User.email == str(data.email).lower()))
@@ -70,7 +70,10 @@ async def register(session, data):
     if data.role == "doctor":
         session.add(Doctor(id=profile_id, code=code, first_name=data.first_name, last_name=data.last_name, specialty=data.specialty, professional_id=data.professional_id))
     elif data.role == "pharmacy":
-        session.add(Pharmacy(id=profile_id, code=code, name=data.pharmacy_name, address=data.address, license_number=data.license_number))
+        region = await session.scalar(select(Region).where(Region.name.ilike(data.city or "")))
+        session.add(Pharmacy(id=profile_id, code=code, name=data.pharmacy_name, address=data.address,
+            license_number=data.license_number, city=data.city, latitude=data.latitude,
+            longitude=data.longitude, region_id=region.id if region else None, location_verified=False))
     else:
         session.add(Patient(id=profile_id, code=code, first_name=data.first_name, last_name=data.last_name, date_of_birth=data.date_of_birth))
     user = User(id=uuid4(), email=str(data.email).lower(), password_hash=await run_in_threadpool(passwords.hash, data.password), role=data.role,

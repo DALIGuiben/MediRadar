@@ -46,7 +46,9 @@ def _serialize(row):
     return {"id": post.id, "author": {"id": user.id, "displayName": f"{user.first_name} {user.last_name[:1]}.", "role": user.role},
         "medicine": ({"id": medicine.id, "name": medicine.name} if medicine else None), "region": post.region,
         "postType": post.post_type, "text": post.text, "sameProblemCount": same, "foundAvailableCount": found,
-        "createdAt": post.created_at, "isVerified": post.is_verified, "hasPhoto": has_photo,
+        "createdAt": post.created_at, "isVerified": post.is_verified,
+        "review": ({"decision": post.review_decision, "reviewedAt": post.reviewed_at} if post.reviewed_at else None),
+        "hasPhoto": has_photo,
         "analysis": ({"label": analysis.predicted_label, "confidence": analysis.confidence,
             "modelVersion": analysis.model_version, "status": analysis.analysis_status,
             "errorCode": analysis.error_code} if analysis else None)}

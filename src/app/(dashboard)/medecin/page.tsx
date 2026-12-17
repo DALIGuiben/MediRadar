@@ -13,6 +13,7 @@ import { alertService } from "@/services/doctor/alert.service";
 import { ActivityFeed } from "@/components/medecin/ActivityFeed";
 import { RiskChart } from "@/components/medecin/RiskChart";
 import { formatDate } from "@/components/medecin/format";
+import { RiskJobStatus } from "@/components/medecin/RiskJobStatus";
 import {
   DashboardStatCard,
   EmptyState,
@@ -47,6 +48,7 @@ async function DoctorDashboard() {
           Données de démonstration
         </span>
       </div>
+      <RiskJobStatus />
       <div className="stats-grid">
         <DashboardStatCard
           title="Alertes actives"

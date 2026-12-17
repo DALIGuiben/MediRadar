@@ -1,4 +1,5 @@
 from collections import defaultdict, deque
+import secrets
 from time import monotonic
 from fastapi import APIRouter, HTTPException, Request, Response
 from sqlalchemy import select
@@ -60,7 +61,7 @@ async def logout(request: Request, response: Response, session: Session):
             from uuid import UUID
             sid, secret = cookie.split(".", 1)
             record = await session.scalar(select(AuthSession).where(AuthSession.id == UUID(sid)).with_for_update())
-            if record and auth_service.digest(secret) == record.refresh_hash:
+            if record and secrets.compare_digest(auth_service.digest(secret), record.refresh_hash):
                 record.revoked_at = now()
                 await session.commit()
         except ValueError:

@@ -1,5 +1,7 @@
 from contextlib import asynccontextmanager
+import asyncio
 import logging
+from datetime import datetime, timezone
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,8 +12,32 @@ from fastapi.responses import JSONResponse
 from app.config import settings
 from app.ai.community_analyzer import CommunityPostAnalyzer
 from app.routers import auth, medications, doctor, pharmacy, patient, notifications, catalog, community
+from app.db.session import SessionFactory
+from app.services.risk_engine import recalculate_shortage_risks
 
 logger = logging.getLogger(__name__)
+RISK_JOB_INTERVAL_SECONDS = 300
+
+
+async def _risk_job_loop(app):
+    while True:
+        app.state.risk_job_status = {**app.state.risk_job_status, "running": True, "started_at": datetime.now(timezone.utc).isoformat()}
+        try:
+            async with SessionFactory() as session:
+                result = await recalculate_shortage_risks(session)
+            app.state.risk_job_status = {
+                **app.state.risk_job_status, **result,
+                "running": False,
+                "last_success_at": result.get("calculated_at") or app.state.risk_job_status.get("last_success_at"),
+                "last_error": None,
+            }
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.exception("Scheduled shortage risk calculation failed")
+            app.state.risk_job_status = {**app.state.risk_job_status, "running": False,
+                "last_error": type(exc).__name__}
+        await asyncio.sleep(RISK_JOB_INTERVAL_SECONDS)
 
 
 @asynccontextmanager
@@ -26,7 +52,14 @@ async def lifespan(app: FastAPI):
         analyzer.mark_unavailable(exc)
         logger.error("Community NLP model unavailable (%s); reports will still be accepted.", type(exc).__name__)
     app.state.community_analyzer = analyzer
+    app.state.risk_job_status = {"running": False, "last_success_at": None, "last_error": None}
+    risk_task = asyncio.create_task(_risk_job_loop(app), name="shortage-risk-recalculation")
     yield
+    risk_task.cancel()
+    try:
+        await risk_task
+    except asyncio.CancelledError:
+        pass
     await engine.dispose()
 
 

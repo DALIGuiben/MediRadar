@@ -5,10 +5,38 @@ from sqlalchemy import select, func
 from app.core.security import Session, PharmacyUser
 from app.models.platform import Pharmacy, PharmacyStock
 from app.models.doctor import Region
-from app.schemas.platform import StockResponse, StockUpdate, StockChangeResponse, AvailabilityAlert, PharmacyDashboard
+from app.schemas.platform import StockResponse, StockUpdate, StockChangeResponse, AvailabilityAlert, PharmacyDashboard, PharmacyLocationResponse, PharmacyLocationUpdate
 from app.services import portal_service as service
 
 router = APIRouter(prefix="/api/v1/pharmacy", tags=["pharmacy"])
+
+@router.get("/profile/location", response_model=PharmacyLocationResponse)
+async def pharmacy_location(session: Session, user: PharmacyUser):
+    pharmacy = await session.get(Pharmacy, user.pharmacy_id)
+    if not pharmacy:
+        raise HTTPException(404, "Pharmacie introuvable.")
+    region = await session.get(Region, pharmacy.region_id) if pharmacy.region_id else None
+    return PharmacyLocationResponse(name=pharmacy.name, address=pharmacy.address, city=pharmacy.city, region=region.name if region else None,
+        latitude=pharmacy.latitude, longitude=pharmacy.longitude, location_verified=pharmacy.location_verified)
+
+@router.put("/profile/location", response_model=PharmacyLocationResponse)
+async def update_pharmacy_location(data: PharmacyLocationUpdate, session: Session, user: PharmacyUser):
+    pharmacy = await session.get(Pharmacy, user.pharmacy_id)
+    if not pharmacy:
+        raise HTTPException(404, "Pharmacie introuvable.")
+    pharmacy.latitude, pharmacy.longitude = data.latitude, data.longitude
+    if data.address is not None:
+        pharmacy.address = data.address.strip()
+        if not pharmacy.address:
+            raise HTTPException(422, "L'adresse de la pharmacie ne peut pas être vide.")
+    pharmacy.city = data.city.strip() if data.city and data.city.strip() else None
+    # Pharmacy owners can provide coordinates but cannot self-verify them.
+    pharmacy.location_verified = False
+    await session.commit()
+    await session.refresh(pharmacy)
+    region = await session.get(Region, pharmacy.region_id) if pharmacy.region_id else None
+    return PharmacyLocationResponse(name=pharmacy.name, address=pharmacy.address, city=pharmacy.city, region=region.name if region else None,
+        latitude=pharmacy.latitude, longitude=pharmacy.longitude, location_verified=pharmacy.location_verified)
 
 @router.get("/stock", response_model=list[StockResponse])
 async def stock(session: Session, user: PharmacyUser, q: str = "",

@@ -24,7 +24,7 @@ class PlatformTest(unittest.IsolatedAsyncioTestCase):
                 yield session
         app.dependency_overrides[get_session] = testing_session
         self.client = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
-        self.tokens = {}
+        self.sessions = {}
         if not getattr(app.state, "community_analyzer", None):
             analyzer = CommunityPostAnalyzer()
             analyzer.load()
@@ -32,7 +32,7 @@ class PlatformTest(unittest.IsolatedAsyncioTestCase):
         for role, email in (("doctor","medecin@example.com"), ("pharmacy","pharmacie@example.com"), ("patient","patient@example.com")):
             response = await self.client.post("/api/v1/auth/login", json={"email":email,"password":settings.demo_password})
             self.assertEqual(response.status_code,200,response.text)
-            self.tokens[role] = response.json()["access_token"]
+            self.sessions[role] = dict(response.cookies.items())
         self.client.cookies.clear()
 
     async def asyncTearDown(self):
@@ -43,7 +43,11 @@ class PlatformTest(unittest.IsolatedAsyncioTestCase):
         await engine.dispose()
 
     async def request(self, role, path, method="GET", body=None, status=200):
-        response = await self.client.request(method, "/api/v1/"+path, headers={"Authorization": "Bearer "+self.tokens[role]}, json=body)
+        self.client.cookies.clear()
+        for name, value in self.sessions[role].items():
+            self.client.cookies.set(name, value)
+        response = await self.client.request(method, "/api/v1/"+path,
+            headers={"Origin": settings.frontend_url}, json=body)
         self.assertEqual(response.status_code,status,response.text)
         return response.json() if response.content else None
 
@@ -52,16 +56,26 @@ class PlatformTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(bad.status_code,401)
         valid = await self.client.post("/api/v1/auth/login",json={"email":"medecin@example.com","password":settings.demo_password})
         self.assertNotIn("password",valid.text)
+        self.assertNotIn("access_token", valid.json())
+        self.assertNotIn("token_type", valid.json())
         self.assertIn("HttpOnly",valid.headers["set-cookie"])
-        old_token = valid.json()["access_token"]
+        old_access_cookie = self.client.cookies.get("mediradar_access")
         refresh_cookie = self.client.cookies.get("mediradar_refresh")
         refreshed = await self.client.post("/api/v1/auth/refresh",headers={"Origin":settings.frontend_url})
         self.assertEqual(refreshed.status_code,200,refreshed.text)
+        self.assertNotIn("access_token", refreshed.json())
         self.assertNotEqual(refresh_cookie,self.client.cookies.get("mediradar_refresh"))
         logout = await self.client.post("/api/v1/auth/logout",headers={"Origin":settings.frontend_url})
         self.assertEqual(logout.status_code,204)
-        denied = await self.client.get("/api/v1/auth/me",headers={"Authorization":"Bearer "+old_token})
+        denied = await self.client.get("/api/v1/auth/me",cookies={"mediradar_access":old_access_cookie})
         self.assertEqual(denied.status_code,401)
+
+        # The access cookie authenticates, but bearer-only requests are no longer accepted.
+        await self.request("doctor", "doctor/context")
+        active_access_cookie = self.client.cookies.get("mediradar_access")
+        self.client.cookies.clear()
+        bearer_only = await self.client.get("/api/v1/auth/me",headers={"Authorization":"Bearer "+active_access_cookie})
+        self.assertEqual(bearer_only.status_code,401)
 
     async def test_role_protection_and_cookie_csrf(self):
         self.assertEqual((await self.client.get("/api/v1/doctor/dashboard")).status_code,401)
@@ -70,6 +84,8 @@ class PlatformTest(unittest.IsolatedAsyncioTestCase):
         await self.request("doctor","pharmacy/stock",status=403)
         await self.client.post("/api/v1/auth/login",json={"email":"pharmacie@example.com","password":settings.demo_password})
         rows = await self.request("pharmacy","pharmacy/stock")
+        missing_origin = await self.client.put("/api/v1/pharmacy/stock/"+rows[0]["medicine"]["uuid"],json={"quantity":3})
+        self.assertEqual(missing_origin.status_code, 403)
         denied = await self.client.put("/api/v1/pharmacy/stock/"+rows[0]["medicine"]["uuid"],json={"quantity":3},headers={"Origin":"https://untrusted.invalid"})
         self.assertEqual(denied.status_code,403)
 
@@ -171,8 +187,7 @@ class PlatformTest(unittest.IsolatedAsyncioTestCase):
         empty = await self.request("patient", "medicines?limit=5")
         whitespace = await self.request("patient", "medicines?q=%20%20%20&limit=5")
         self.assertEqual([row["uuid"] for row in empty], [row["uuid"] for row in whitespace])
-        invalid = await self.client.get("/api/v1/medicines?q=" + "x" * 201, headers={"Authorization": "Bearer " + self.tokens["patient"]})
-        self.assertEqual(invalid.status_code, 422)
+        await self.request("patient", "medicines?q=" + "x" * 201, status=422)
 
     async def test_registration_validation_and_no_implicit_patient_link(self):
         payload={"email":f"test-{uuid4()}@example.com","password":"Integration-test-1234!","first_name":"Test","last_name":"Fictif","role":"patient"}
@@ -180,7 +195,8 @@ class PlatformTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.status_code,201,result.text)
         self.assertEqual((await self.client.post("/api/v1/auth/register",json=payload)).status_code,409)
         login=await self.client.post("/api/v1/auth/login",json={"email":payload["email"],"password":payload["password"]})
-        self.tokens["new"]=login.json()["access_token"]
+        self.assertNotIn("access_token", login.json())
+        self.sessions["new"] = dict(login.cookies.items())
         self.assertEqual((await self.request("new","patient/dashboard"))["treatments"],[])
         payload["role"]="admin"
         self.assertEqual((await self.client.post("/api/v1/auth/register",json=payload)).status_code,422)

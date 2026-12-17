@@ -19,6 +19,19 @@ class Settings(BaseSettings):
     # Health-related community text is not sent externally unless explicitly enabled.
     llm_enabled: bool = False
     llm_timeout_seconds: float = Field(default=8.0, gt=0, le=30)
+    rag_enabled: bool = False
+    rag_llm_enabled: bool = False
+    rag_top_k: int = Field(default=5, ge=1, le=10)
+    rag_min_similarity: float = Field(default=0.45, ge=0, le=1)
+    rag_embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    rag_embedding_version: str = "paraphrase-multilingual-MiniLM-L12-v2:384-v1"
+    rag_model_path: str = ""
+    ocr_worker_url: str = "http://127.0.0.1:8011"
+    ocr_worker_token: str = ""
+    prescription_max_upload_mb: int = Field(default=12, ge=1, le=12)
+    prescription_max_pages: int = Field(default=5, ge=1, le=5)
+    pharmacy_stock_freshness_hours: int = Field(default=48, ge=1, le=720)
+    pharmacy_search_max_radius_km: int = Field(default=100, ge=1, le=100)
     risk_minimum_community_reports: int = Field(default=3, ge=1)
     risk_minimum_stock_reports: int = Field(default=3, ge=1)
     risk_community_window_days: int = Field(default=30, ge=1, le=365)

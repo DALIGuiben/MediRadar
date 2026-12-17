@@ -11,8 +11,12 @@ class Pharmacy(Base):
     code: Mapped[str] = mapped_column(unique=True)
     name: Mapped[str]
     address: Mapped[str]
+    city: Mapped[str | None]
     license_number: Mapped[str] = mapped_column(unique=True)
     region_id: Mapped[UUID | None] = mapped_column(ForeignKey(f"{SCHEMA}.regions.id"), index=True)
+    latitude: Mapped[float | None]
+    longitude: Mapped[float | None]
+    location_verified: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
 
 class User(Base):
     __tablename__ = "users"
@@ -75,6 +79,9 @@ class CommunityPost(Base):
     text: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"), index=True)
     is_verified: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
+    reviewed_by_user_id: Mapped[UUID | None] = mapped_column(ForeignKey(f"{SCHEMA}.users.id"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    review_decision: Mapped[str | None]
     is_hidden: Mapped[bool] = mapped_column(default=False, server_default=text("false"), index=True)
 
 class CommunityPostPhoto(Base):

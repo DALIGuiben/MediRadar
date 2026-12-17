@@ -6,6 +6,45 @@ from app.schemas.doctor import Response, MedicineResponse
 
 StockStatus = Literal["available", "low", "out_of_stock"]
 
+class PharmacyLocationUpdate(BaseModel):
+    address: str | None = Field(default=None, min_length=1, max_length=300)
+    city: str | None = Field(default=None, max_length=120)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+
+    @model_validator(mode="after")
+    def coordinate_pair(self):
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Latitude et longitude doivent être renseignées ensemble.")
+        return self
+
+class PharmacyLocationResponse(Response):
+    name: str
+    address: str
+    city: str | None
+    region: str | None
+    latitude: float | None
+    longitude: float | None
+    location_verified: bool
+
+class PharmacySearchRequest(BaseModel):
+    medication_ids: list[UUID] = Field(min_length=1, max_length=10)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    region_id: UUID | None = None
+    radius_km: float = Field(default=25, gt=0, le=100)
+    optimize: bool = True
+
+    @model_validator(mode="after")
+    def valid_location(self):
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Latitude et longitude doivent être renseignées ensemble.")
+        if self.latitude is None and self.region_id is None:
+            raise ValueError("Choisissez votre position ou une région.")
+        if len(set(self.medication_ids)) != len(self.medication_ids):
+            raise ValueError("La liste contient des médicaments en double.")
+        return self
+
 class StockUpdate(BaseModel):
     quantity: int = Field(ge=0, le=1000000, strict=True)
     status: StockStatus | None = None

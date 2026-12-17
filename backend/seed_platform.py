@@ -1,7 +1,7 @@
 """Add fictional PFA users and workflows, without replacing existing records."""
 import asyncio
 from datetime import date
-from sqlalchemy import select, text
+from sqlalchemy import select, text, update, func
 from sqlalchemy.dialects.postgresql import insert
 from app.config import settings
 from app.core.security import passwords, now
@@ -58,6 +58,15 @@ async def seed():
             pharmacy_id = uid("pharmacies", key)
             region = next(r for r in regions if r.name == "Tunis") if i == 1 else regions[(i-2)%len(regions)]
             await add(Pharmacy, key, code=key, name=f"Pharmacie Démo {i}", address=f"{i} avenue de démonstration, {region.name}", license_number=f"DEMO-PH-{i}", region_id=region.id)
+            demo_locations = {
+                "tunis": (36.8065, 10.1815), "ariana": (36.8625, 10.1956),
+                "sousse": (35.8256, 10.6084), "sfax": (34.7406, 10.7603),
+                "nabeul": (36.4513, 10.7357), "monastir": (35.7770, 10.8262),
+                "bizerte": (37.2744, 9.8739),
+            }
+            latitude, longitude = demo_locations.get(region.name.casefold(), (36.8065, 10.1815))
+            await session.execute(update(Pharmacy).where(Pharmacy.code == key).values(
+                latitude=latitude, longitude=longitude, city=region.name, location_verified=True))
             await add(User, key, email="pharmacie@example.com" if i == 1 else f"pharmacie{i}@example.com", password_hash=password_hash,
                 role="pharmacy", first_name="Équipe", last_name=f"Pharmacie Démo {i}", pharmacy_id=pharmacy_id)
             for j, medicine in enumerate(medicines):
@@ -65,6 +74,9 @@ async def seed():
                 status = "out_of_stock" if quantity == 0 else "low" if quantity <= 10 else "available"
                 stock_key = f"{key}/{medicine.code}"
                 await add(PharmacyStock, stock_key, pharmacy_id=pharmacy_id, medicine_id=medicine.id, quantity=quantity, status=status)
+                await session.execute(update(PharmacyStock).where(
+                    PharmacyStock.pharmacy_id == pharmacy_id,
+                    PharmacyStock.medicine_id == medicine.id).values(updated_at=func.now()))
                 await add(StockChange, stock_key, pharmacy_id=pharmacy_id, medicine_id=medicine.id, user_id=uid("users", key), previous_quantity=0, quantity=quantity, status=status)
             await add(Notification, key, user_id=uid("users", key), kind="stock", title="Bienvenue dans votre espace pharmacie", message="Votre stock de démonstration est prêt. Actualisez les quantités pour déclarer la disponibilité.")
         for i in range(1,4):

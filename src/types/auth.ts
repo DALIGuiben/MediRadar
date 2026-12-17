@@ -7,8 +7,6 @@ export interface LoginCredentials {
 }
 
 export interface LoginResponse {
-  access_token: string;
-  token_type: string;
   user: {
     id: string;
     email: string;
@@ -38,6 +36,9 @@ export interface PharmacieRegistrationPayload extends BaseRegistrationPayload {
   pharmacy_name: string;
   license_number: string;
   address: string;
+  city: string;
+  latitude: number;
+  longitude: number;
 }
 
 export type RegistrationPayload =

@@ -8,6 +8,10 @@ __pycache__/
 backend/.venv/
 backend/.venv-ml/
 backend/.venv-qa/
+backend/.venv-ocr/
+backend/.python-versions/
+backend/ocr_worker/model_cache/
+backend/ocr_worker/.venv/
 backend/.uv-cache/
 backend/aiModel/.deps/
 backend/aiModel/data/*.xlsx

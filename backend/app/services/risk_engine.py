@@ -231,7 +231,6 @@ async def recalculate_shortage_risks(session, *, on_date: date | None = None) ->
         await _save_assessment(session, medicine_id, region_id, result, evidence, timestamp,
                                llm_explanation=llm_explanation, llm_model=llm_model,
                                evidence_hash=evidence_hash)
-        await _save_assessment(session, medicine_id, region_id, result, evidence, timestamp)
         await _upsert_alert(session, medicine_id, region_id, result, evidence, timestamp)
     await session.commit()
     return {"pairs": len(pairs), "policy_version": POLICY_VERSION, "calculated_at": timestamp.isoformat()}

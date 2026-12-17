@@ -6,13 +6,14 @@ export async function apiRequest<T>(
   path: string,
   method = "GET",
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const isMultipart = typeof FormData !== "undefined" && body instanceof FormData;
   const options: RequestInit = {
     method,
     cache: "no-store",
     credentials: "same-origin",
-    signal: AbortSignal.timeout(30_000),
+    signal: signal ?? AbortSignal.timeout(180_000),
     headers: isMultipart
       ? { Accept: "application/json" }
       : { Accept: "application/json", "Content-Type": "application/json" },
@@ -31,7 +32,7 @@ export async function apiRequest<T>(
       if (refreshed.ok)
         response = await fetch(`/api/backend${path}`, {
           ...options,
-          signal: AbortSignal.timeout(30_000),
+          signal: signal ?? AbortSignal.timeout(180_000),
         });
       else {
         throw new ApiError(401, "Session expirée. Reconnectez-vous.");

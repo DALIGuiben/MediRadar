@@ -3,7 +3,6 @@ from uuid import UUID
 from typing import Annotated
 import jwt
 from fastapi import Depends, HTTPException, Request
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
@@ -11,7 +10,6 @@ from app.db.session import get_session
 from app.models.platform import User, AuthSession
 
 passwords = PasswordHash.recommended()
-bearer = HTTPBearer(auto_error=False)
 Session = Annotated[AsyncSession, Depends(get_session)]
 ACCESS_COOKIE = "mediradar_access"
 REFRESH_COOKIE = "mediradar_refresh"
@@ -24,12 +22,11 @@ def check_origin(request: Request):
     if origin and origin not in {settings.frontend_url.rstrip('/'), "http://127.0.0.1:3000"}:
         raise HTTPException(403, "Origine non autorisée.")
 
-async def current_user(request: Request, session: Session,
-                       credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
-    token = credentials.credentials if credentials else request.cookies.get(ACCESS_COOKIE)
+async def current_user(request: Request, session: Session):
+    token = request.cookies.get(ACCESS_COOKIE)
     if not token:
-        raise HTTPException(401, "Connexion requise.", headers={"WWW-Authenticate": "Bearer"})
-    if not credentials and request.method not in {"GET", "HEAD", "OPTIONS"}:
+        raise HTTPException(401, "Connexion requise.")
+    if request.method not in {"GET", "HEAD", "OPTIONS"}:
         check_origin(request)
         if not request.headers.get("origin"):
             raise HTTPException(403, "Origine requise pour cette action.")

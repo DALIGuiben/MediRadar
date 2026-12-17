@@ -76,7 +76,9 @@ Authentication uses Argon2 hashes, signed HS256 JWTs, rotating hashed refresh
 tokens, revocable database sessions, HttpOnly cookies, origin checks on cookie
 mutations, and server-side role/ownership checks. The Next.js `/api/backend`
 route forwards browser requests to FastAPI; it never accesses PostgreSQL.
-Login throttling is in-process for this single-backend PFA deployment.
+Authentication is cookie-only: access tokens are not returned in JSON and
+`Authorization: Bearer` headers are not accepted. Login throttling is in-process
+for this single-backend PFA deployment.
 
 ## Tests and production build
 
